@@ -40,8 +40,8 @@ function warnDuplicate(){
 function makeLink(label,url){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function showChosen(x){
  $('chosenAlbum').hidden=false;$('chosenTitle').textContent=x.a+' — '+x.t;
- $('chosenMeta').textContent=[x.year,x.genre,x.subgenre,x.type].filter(Boolean).join(' · ')||'Informations partielles';
- const links=$('chosenLinks');links.replaceChildren(makeLink('Fiche MusicBrainz ↗','https://musicbrainz.org/release-group/'+x.id));
+ $('chosenMeta').textContent=[x.year,x.genre,x.subgenre,x.type,x.provider].filter(Boolean).join(' · ')||'Informations partielles';
+ const links=$('chosenLinks');links.replaceChildren();const mbid=x.mbid||(/^[0-9a-f-]{36}$/i.test(x.id)?x.id:'');if(mbid)links.append(makeLink('Fiche MusicBrainz ↗','https://musicbrainz.org/release-group/'+mbid));
  for(const [key,label] of [['spotify','Spotify'],['deezer','Deezer'],['apple','Apple Music']])if(x.links?.[key])links.append(makeLink(label+' ↗',x.links[key]));
 }
 function setAuto(id,value){$(''+id).value=value??'';autoValues[id]=String(value??'')}
@@ -50,12 +50,15 @@ function verifyCover(url,signal){
 }
 async function selectResult(item){
  cancelLookup();const serial=lookupSerial,controller=new AbortController();lookupController=controller;lookupLoading=true;updateSaveButton();
- chosen={...item,links:{}};autoValues={};
+ chosen={...item,links:item.links||{}};autoValues={};
  $('artist').value=item.a;$('title').value=item.t;$('lookupResults').replaceChildren();
  $('chosenCover').replaceChildren();$('chosenCover').textContent='♫';showChosen(chosen);warnDuplicate();lookupMessage('Récupération des genres et de la pochette…');
  setAuto('year',item.year||'');setAuto('genre','');setAuto('subgenre','');setAuto('cover','');
  try{
-  const [detail,coverOK]=await Promise.all([metadata.details(item,controller.signal),verifyCover(item.cover,controller.signal)]);
+  const detail=await metadata.details(item,controller.signal,await token());
+  const covers=[...new Set([detail.cover,...(detail.covers||[]),item.cover].filter(Boolean))].slice(0,5);
+  const valid=await Promise.all(covers.map(url=>verifyCover(url,controller.signal)));
+  detail.cover=covers[valid.indexOf(true)]||'';const coverOK=!!detail.cover;
   if(serial!==lookupSerial||controller.signal.aborted)return;
   chosen=detail;
   for(const [id,value] of [['year',detail.year||''],['genre',detail.genre||''],['subgenre',detail.subgenre||''],['cover',coverOK?detail.cover:'']])if($(''+id).value===autoValues[id])setAuto(id,value);
@@ -71,9 +74,9 @@ async function doLookup(){
  const a=$('artist').value.trim(),t=$('title').value.trim();
  if(t.length<2){lookupMessage('Saisis au moins deux caractères du titre.');return}
  cancelLookup();const serial=lookupSerial,controller=new AbortController();lookupController=controller;
- $('lookupResults').replaceChildren();lookupMessage('Recherche dans le catalogue…');
+ $('lookupResults').replaceChildren();lookupMessage('Recherche dans les catalogues…');
  try{
-  const list=await metadata.search(a,t,controller.signal);
+  const list=await metadata.search(a,t,controller.signal,await token());
   if(serial!==lookupSerial||controller.signal.aborted)return;
   if(!list.length){lookupMessage('Aucun résultat. Vérifie le titre et l’artiste, ou complète les champs manuellement.');return}
   lookupMessage('Sélectionne le bon album pour compléter les informations.');
@@ -92,7 +95,8 @@ function searchInput(){
  if(chosen){for(const id of editIds)if($(''+id).value===autoValues[id])$(''+id).value='';chosen=null;autoValues={};$('chosenAlbum').hidden=true}
  $('lookupResults').replaceChildren();warnDuplicate();
  if($('title').value.trim().length<2){lookupMessage('Saisis le titre et, si possible, l’artiste.');return}
- lookupMessage('Recherche prête…');lookupTimer=setTimeout(doLookup,950);
+ if($('artist').value.trim().length<2){lookupMessage('Ajoute l’artiste, ou clique sur Rechercher.');return}
+ lookupMessage('Recherche prête…');lookupTimer=setTimeout(doLookup,1600);
 }
 $('lookupButton').onclick=doLookup;$('artist').addEventListener('input',searchInput);$('title').addEventListener('input',searchInput);
 
@@ -117,7 +121,7 @@ $('editor').addEventListener('submit',e=>{e.preventDefault();if(working||lookupL
  if(!selected){const exact=exactDuplicate({a,t}),possible=duplicateFor({a,t,id:chosen?.id});if(exact){status('Cet album existe déjà. Sa fiche a été ouverte pour éviter un doublon.');edit(exact);return;}if(possible&&!confirm('Une édition similaire existe déjà : '+possible.t+'. Ajouter quand même une édition distincte ?'))return;}
  const oldPatch=rows.find(r=>r.album_key===id)?.patch||{};
  const patch={...oldPatch,a,t,r:Number($('rating').value),year:$('year').value?Number($('year').value):null,genre:$('genre').value.trim(),subgenre:$('subgenre').value.trim(),cover};
- if(chosen){patch.mbid=chosen.id;patch.links=chosen.links||{}}else if(x&&(normalized(a)!==normalized(x.a)||normalized(t)!==normalized(x.t))){delete patch.mbid;delete patch.links}
+ if(chosen){patch.mbid=chosen.mbid||chosen.id;patch.links=chosen.links||{}}else if(x&&(normalized(a)!==normalized(x.a)||normalized(t)!==normalized(x.t))){delete patch.mbid;delete patch.links}
  persist({album_key:id,patch,review:$('review').value.trim(),deleted:x?.deleted||false});
 });
 $('delete').onclick=()=>{const x=albums.find(a=>a.id===selected);if(!x||!session||working)return;if(!x.deleted&&!confirm('Retirer cet album du site public ? Tu pourras le restaurer.'))return;const old=rows.find(r=>r.album_key===x.id);persist({album_key:x.id,patch:old?.patch||{},review:old?.review||'',deleted:!x.deleted})};
