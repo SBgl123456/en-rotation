@@ -617,7 +617,7 @@ body.voyage-active .rail .rail-search{display:flex!important}
       <label class="voyage-auto" for="voyageAuto">Voyage <select id="voyageAuto"><option value="0">Manuel</option><option value="30">Auto · 30 s</option><option value="60">Auto · 60 s</option><option value="90">Auto · 90 s</option></select></label>
     </div>
     <div class="voyage-audio">
-      <div class="voyage-audio-status"><span class="voyage-loop" aria-hidden="true">♪</span><div><strong>Extrait musical</strong><small id="voyageAudioStatus" role="status">Extrait Deezer</small></div></div>
+      <div class="voyage-audio-status"><span class="voyage-loop" aria-hidden="true">♪</span><div><strong>Extrait musical</strong><small id="voyageAudioStatus" role="status">Extrait musical</small></div></div>
       <button class="voyage-play" id="voyagePlay" type="button" disabled aria-label="Lire l’extrait">▶</button>
       <div class="voyage-audio-position"><input type="range" id="voyageSeek" min="0" max="30" step="0.1" value="0" disabled aria-label="Position de l’extrait"><span id="voyageTime">0:00 / 0:30</span></div>
     </div>
@@ -711,7 +711,9 @@ window[n]=r=>end(Array.isArray(r?.data)?r.data:null);sc.onerror=()=>end(null);
 sc.src=`https://api.deezer.com/search?q=${encodeURIComponent(q)}&output=jsonp&callback=${n}`;document.body.append(sc)})}
 // Comparaison des métadonnées : aucune correspondance par sous-chaîne.
 const key=s=>norm(String(s||'')).replace(/[^\p{L}\p{N}]+/gu,'');
-const editionBase=s=>norm(String(s||'')).trim().replace(/\s*(?:\(\s*|\[\s*|[-–—:]\s*)(?:deluxe(?:\s+edition)?|(?:\d{4}\s+)?remaster(?:ed)?(?:\s+\d{4})?|\d{1,2}(?:th|st|nd|rd)\s+anniversary(?:\s+edition)?)(?:\s*\)|\s*\])?\s*$/i,'').trim();
+const EDITION='(?:remaster(?:ed)?|expanded|deluxe|anniversary|edition|version|bonus|original\\s+album\\s+mix|stereo\\s+mix|mono)';
+const editionSuffix=new RegExp('\\s*(?:\\([^()]*\\b'+EDITION+'\\b[^()]*\\)|\\[[^\\[\\]]*\\b'+EDITION+'\\b[^\\[\\]]*\\]|[-–—:]\\s*(?:(?:\\d{4}|deluxe|expanded|super)\\s+)?(?:remaster(?:ed)?|deluxe|expanded|anniversary)(?:\\s+(?:edition|version|\\d{4}))*)\\s*$','i');
+const editionBase=s=>{let t=norm(String(s||'')).trim(),u;while((u=t.replace(editionSuffix,'').trim())!==t&&u)t=u;return t};
 function matchScore(x,t){
   if(!t?.artist?.name||!t?.album?.title||key(t.artist.name)!==key(x.a))return 0;
   const wanted=key(x.t),actual=key(t.album.title);
@@ -735,15 +737,21 @@ au.addEventListener('error',()=>{if(!currentTrack)return;currentAlbum=null;curre
 $('miniToggle').onclick=toggleAudio;$('miniSeek').oninput=e=>{if(currentTrack)au.currentTime=Number(e.target.value)};
 $('miniClose').onclick=()=>{turn++;au.pause();currentAlbum=null;currentTrack=null;syncPlates();$('miniPlayer').hidden=true;document.body.classList.remove('playerActive');if($('pp')){$('pp').hidden=true;$('albumSeek').hidden=true;$('trk').textContent='Lecteur fermé.'}};
 function attachTrack(x,m){if(!$('dlg').open||!$('pp'))return;$('trk').textContent='Extrait : '+m.title;$('pp').hidden=false;$('pp').onclick=toggleAudio;$('albumSeek').hidden=false;$('albumSeek').oninput=e=>{au.currentTime=Number(e.target.value)};updatePlayer()}
+// Secours quand Deezer n'a rien : recherche Apple Music (iTunes), ramenée au même format
+function itunes(q){return new Promise(ok=>{const n='it'+Date.now()+Math.random().toString(36).slice(2),sc=document.createElement('script');
+const end=r=>{clearTimeout(t);sc.remove();window[n]=()=>{};ok(r)},t=setTimeout(()=>end(null),7000);
+window[n]=r=>end(Array.isArray(r?.results)?r.results.map(v=>({title:v.trackName,preview:v.previewUrl,artist:{name:v.artistName},album:{title:v.collectionName},source:'Apple Music'})):null);sc.onerror=()=>end(null);
+sc.src=`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=FR&media=music&entity=song&limit=100&callback=${n}`;document.body.append(sc)})}
 async function findPreview(x){
 const same=l=>(l||[]).filter(t=>t.preview&&matchScore(x,t)>0);
 let r=await deezer(`artist:"${x.a}" album:"${x.t}"`),l=same(r);if(!l.some(t=>matchScore(x,t)===3)&&r){const extra=await deezer(x.a+' '+x.t);if(extra)l=[...l,...same(extra)]}
+if(!l.length){const other=await itunes(x.a+' '+x.t);if(other){l=same(other);r=r||other}}
 return{r,m:l.sort((a,b)=>matchScore(x,b)-matchScore(x,a)||(b.rank||0)-(a.rank||0))[0]}}
 async function listen(x){if(currentAlbum===x&&currentTrack){turn++;attachTrack(x,currentTrack);return}const id=++turn;
 if(currentAlbum!==x){au.pause();currentAlbum=null;currentTrack=null;syncPlates();$('miniPlayer').hidden=true;document.body.classList.remove('playerActive')}
 let {r,m}=await findPreview(x);if(id!==turn)return;
 if(!m){if($('dlg').open)$('trk').textContent=r?'Aucun extrait correspondant à cet album. Tu peux l’écouter via les liens Spotify ou Deezer ci-dessus.':'Extrait indisponible : utilise les liens Spotify ou Deezer ci-dessus.';return}
-au.pause();currentAlbum=x;currentTrack=m;au.src=m.preview;$('miniInfo').innerHTML=cover(x)+`<div><b>${esc(m.title)}</b><small>${esc(x.a)} · Extrait Deezer</small></div>`;$('miniPlayer').hidden=false;document.body.classList.add('playerActive');attachTrack(x,m);updatePlayer();au.play().catch(updatePlayer)}
+au.pause();currentAlbum=x;currentTrack=m;au.src=m.preview;$('miniInfo').innerHTML=cover(x)+`<div><b>${esc(m.title)}</b><small>${esc(x.a)} · Extrait ${m.source||'Deezer'}</small></div>`;$('miniPlayer').hidden=false;document.body.classList.add('playerActive');attachTrack(x,m);updatePlayer();au.play().catch(updatePlayer)}
 $('dlg').addEventListener('close',()=>{turn++;stopCoverFlight();activeDetail=null});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-i]'),n=e.target.closest('[data-n]');
 if(a)openAlbum(D[a.dataset.i],a);if(n){$('q').value=$('genre').value=$('subgenre').value='';subgenreOptions();$('note').value=n.dataset.n;lim=48;draw();location.hash='collection'}if(e.target==$('dlg'))$('dlg').close()});
