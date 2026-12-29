@@ -617,12 +617,9 @@ body.voyage-active .rail .rail-search{display:flex!important}
       <label class="voyage-auto" for="voyageAuto">Voyage <select id="voyageAuto"><option value="0">Manuel</option><option value="30">Auto · 30 s</option><option value="60">Auto · 60 s</option><option value="90">Auto · 90 s</option></select></label>
     </div>
     <div class="voyage-audio">
-      <div class="voyage-audio-status"><span class="voyage-loop" aria-hidden="true">♪</span><div><strong>Extrait musical</strong><small id="voyageAudioStatus" role="status">Extrait local non associé</small></div></div>
+      <div class="voyage-audio-status"><span class="voyage-loop" aria-hidden="true">♪</span><div><strong>Extrait musical</strong><small id="voyageAudioStatus" role="status">Extrait Deezer</small></div></div>
       <button class="voyage-play" id="voyagePlay" type="button" disabled aria-label="Lire l’extrait">▶</button>
       <div class="voyage-audio-position"><input type="range" id="voyageSeek" min="0" max="30" step="0.1" value="0" disabled aria-label="Position de l’extrait"><span id="voyageTime">0:00 / 0:30</span></div>
-      <button class="voyage-import" id="voyageImport" type="button" title="Associer un fichier audio local à cet album">Associer un extrait</button>
-      <button class="voyage-remove" id="voyageRemove" type="button" title="Retirer l’extrait associé" aria-label="Retirer l’extrait associé" hidden>×</button>
-      <input type="file" id="voyageFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" hidden>
     </div>
   </div>
     </div>
@@ -738,12 +735,15 @@ au.addEventListener('error',()=>{if(!currentTrack)return;currentAlbum=null;curre
 $('miniToggle').onclick=toggleAudio;$('miniSeek').oninput=e=>{if(currentTrack)au.currentTime=Number(e.target.value)};
 $('miniClose').onclick=()=>{turn++;au.pause();currentAlbum=null;currentTrack=null;syncPlates();$('miniPlayer').hidden=true;document.body.classList.remove('playerActive');if($('pp')){$('pp').hidden=true;$('albumSeek').hidden=true;$('trk').textContent='Lecteur fermé.'}};
 function attachTrack(x,m){if(!$('dlg').open||!$('pp'))return;$('trk').textContent='Extrait : '+m.title;$('pp').hidden=false;$('pp').onclick=toggleAudio;$('albumSeek').hidden=false;$('albumSeek').oninput=e=>{au.currentTime=Number(e.target.value)};updatePlayer()}
+async function findPreview(x){
+const same=l=>(l||[]).filter(t=>t.preview&&matchScore(x,t)>0);
+let r=await deezer(`artist:"${x.a}" album:"${x.t}"`),l=same(r);if(!l.some(t=>matchScore(x,t)===3)&&r){const extra=await deezer(x.a+' '+x.t);if(extra)l=[...l,...same(extra)]}
+return{r,m:l.sort((a,b)=>matchScore(x,b)-matchScore(x,a)||(b.rank||0)-(a.rank||0))[0]}}
 async function listen(x){if(currentAlbum===x&&currentTrack){turn++;attachTrack(x,currentTrack);return}const id=++turn;
 if(currentAlbum!==x){au.pause();currentAlbum=null;currentTrack=null;syncPlates();$('miniPlayer').hidden=true;document.body.classList.remove('playerActive')}
-const same=l=>(l||[]).filter(t=>t.preview&&matchScore(x,t)>0);
-let r=await deezer(`artist:"${x.a}" album:"${x.t}"`),l=same(r);if(!l.some(t=>matchScore(x,t)===3)&&r){const extra=await deezer(x.a+' '+x.t);if(extra)l=[...l,...same(extra)]}if(id!==turn)return;
-if(!l.length){if($('dlg').open)$('trk').textContent=r?'Aucun extrait correspondant à cet album. Tu peux l’écouter via les liens Spotify ou Deezer ci-dessus.':'Extrait indisponible : utilise les liens Spotify ou Deezer ci-dessus.';return}
-const m=l.sort((a,b)=>matchScore(x,b)-matchScore(x,a)||(b.rank||0)-(a.rank||0))[0];au.pause();currentAlbum=x;currentTrack=m;au.src=m.preview;$('miniInfo').innerHTML=cover(x)+`<div><b>${esc(m.title)}</b><small>${esc(x.a)} · Extrait Deezer</small></div>`;$('miniPlayer').hidden=false;document.body.classList.add('playerActive');attachTrack(x,m);updatePlayer();au.play().catch(updatePlayer)}
+let {r,m}=await findPreview(x);if(id!==turn)return;
+if(!m){if($('dlg').open)$('trk').textContent=r?'Aucun extrait correspondant à cet album. Tu peux l’écouter via les liens Spotify ou Deezer ci-dessus.':'Extrait indisponible : utilise les liens Spotify ou Deezer ci-dessus.';return}
+au.pause();currentAlbum=x;currentTrack=m;au.src=m.preview;$('miniInfo').innerHTML=cover(x)+`<div><b>${esc(m.title)}</b><small>${esc(x.a)} · Extrait Deezer</small></div>`;$('miniPlayer').hidden=false;document.body.classList.add('playerActive');attachTrack(x,m);updatePlayer();au.play().catch(updatePlayer)}
 $('dlg').addEventListener('close',()=>{turn++;stopCoverFlight();activeDetail=null});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-i]'),n=e.target.closest('[data-n]');
 if(a)openAlbum(D[a.dataset.i],a);if(n){$('q').value=$('genre').value=$('subgenre').value='';subgenreOptions();$('note').value=n.dataset.n;lim=48;draw();location.hash='collection'}if(e.target==$('dlg'))$('dlg').close()});
@@ -799,7 +799,7 @@ function quickSearch(){if($('p-visuel').classList.contains('wall-full'))setWallF
 $('quickSearch').onclick=quickSearch;
 document.addEventListener('keydown',e=>{if($('dlg').open){if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();moveDetail(e.key==='ArrowLeft'?-1:1)}return}const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable;if((e.key==='/'&&!typing)||(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey))){e.preventDefault();quickSearch();return}if(e.key==='Escape'&&$('p-visuel').classList.contains('wall-full')){setWallFull(false);return}if(!typing&&$('p-accueil').classList.contains('on')){if(e.key==='ArrowLeft'){e.preventDefault();orbitSelect(k-1)}else if(e.key==='ArrowRight'){e.preventDefault();orbitSelect(k+1)}}});
 
-/* A route through the existing catalogue. Audio in Voyage is exclusively user-selected local files. */
+/* A route through the existing catalogue. Extraits Deezer, comme sur les fiches album. */
 function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
  const byId=id=>document.getElementById(id);
  const page=byId('p-voyage'),space=byId('voyageSpace');if(!page||!space)return;
@@ -809,82 +809,45 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
  const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  const title=byId('voyageAlbum'),artist=byId('voyageArtist'),image=byId('voyageImage'),fallback=byId('voyageCoverFallback'),data=byId('voyageData');
  const prev=byId('voyagePrev'),next=byId('voyageNext'),shuffle=byId('voyageShuffle'),auto=byId('voyageAuto');
- const play=byId('voyagePlay'),seek=byId('voyageSeek'),fileInput=byId('voyageFile'),audioStatus=byId('voyageAudioStatus'),remove=byId('voyageRemove');
- const audio=new Audio();audio.loop=false;audio.preload='metadata';audio.volume=.65;
- let armed=false,blobURL=null,currentKey='',audioToken=0,loaded=false,pickKey='',currentFile=null,finished=false;
+ const play=byId('voyagePlay'),seek=byId('voyageSeek'),audioStatus=byId('voyageAudioStatus');
+ const audio=new Audio();audio.loop=false;audio.preload='metadata';audio.volume=.6;
+ let currentKey='',audioToken=0,loaded=false,finished=false,trackTitle='';
  const key=x=>JSON.stringify([String(x.a),String(x.t)]);
  const current=()=>route[index];
- const localMemory=new Map();
- // IndexedDB is private to the visitor's browser; files are never uploaded.
- let dbPromise;
- function db(){
-   if(dbPromise)return dbPromise;
-   dbPromise=new Promise(resolve=>{
-     try{if(!window.indexedDB){resolve(null);return}
-       const request=indexedDB.open('er-voyage-local-extracts-v1',1);
-       request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('extracts'))request.result.createObjectStore('extracts')};
-       request.onsuccess=()=>resolve(request.result);request.onerror=request.onblocked=()=>resolve(null);
-     }catch{resolve(null)}
-   });return dbPromise;
- }
- async function stored(k){
-   if(localMemory.has(k))return localMemory.get(k);
-   const d=await db();if(!d)return null;
-   return new Promise(resolve=>{try{const r=d.transaction('extracts','readonly').objectStore('extracts').get(k);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null)}catch{resolve(null)}});
- }
- async function save(k,f){
-   localMemory.set(k,f);const d=await db();if(!d)return false;
-   return new Promise(resolve=>{try{const tx=d.transaction('extracts','readwrite');if(f)tx.objectStore('extracts').put(f,k);else tx.objectStore('extracts').delete(k);tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false)}catch{resolve(false)}});
- }
  function elapsed(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
  function length(){return Number.isFinite(audio.duration)&&audio.duration>0?Math.min(audio.duration,30):30}
  function audioControls(){
    const playing=loaded&&!audio.paused;byId('voyageDeck').querySelector('.voyage-audio').dataset.hasFile=String(loaded);
    play.textContent=playing?'Ⅱ':'▶';play.setAttribute('aria-label',playing?'Mettre en pause':'Lire l’extrait');
-   play.disabled=!loaded;seek.disabled=!loaded;remove.hidden=!loaded;
+   play.disabled=!loaded;seek.disabled=!loaded;
    seek.max=String(length());seek.value=String(loaded?Math.min(audio.currentTime||0,length()):0);
    byId('voyageTime').textContent=elapsed(loaded?audio.currentTime:0)+' / '+elapsed(length());
  }
  function clearAudio(){
-   audioToken++;loaded=false;currentFile=null;finished=false;
+   audioToken++;loaded=false;finished=false;
    audio.pause();audio.removeAttribute('src');audio.load();
-   if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}
    audioControls();seek.max='30';seek.value='0';byId('voyageTime').textContent='0:00 / 0:30';
  }
  async function tryPlay(){
    if(!loaded||!active)return;const token=audioToken;if(finished||audio.ended||audio.currentTime>=length()-.05){audio.currentTime=0;finished=false;}
-   try{await audio.play();if(active&&loaded&&token===audioToken)audioStatus.textContent='Extrait local · lecture en cours'}
+   try{await audio.play();if(active&&loaded&&token===audioToken)audioStatus.textContent='Extrait : '+trackTitle}
    catch{if(active&&loaded&&token===audioToken)audioStatus.textContent='Appuie sur ▶ pour activer le son'}
    if(token===audioToken)audioControls();
  }
- function attach(f,k){
-   if(!f||!active||k!==currentKey)return;
-   clearAudio();currentFile=f;
-   try{blobURL=URL.createObjectURL(f);audio.src=blobURL;loaded=true;audioStatus.textContent='Extrait local associé';audioControls();if(armed)tryPlay()}
-   catch{audioStatus.textContent='Impossible de lire ce fichier local';clearAudio()}
+ async function loadPreview(x){
+   clearAudio();currentKey=key(x);const token=audioToken;audioStatus.textContent='Recherche de l’extrait…';
+   const {r,m}=await findPreview(x);if(!active||token!==audioToken)return;
+   if(!m){audioStatus.textContent=r?'Aucun extrait correspondant à cet album':'Extrait indisponible';return}
+   trackTitle=m.title;audio.src=m.preview;loaded=true;audioStatus.textContent='Extrait : '+trackTitle;audioControls();tryPlay();
  }
- async function loadLocal(x){
-   clearAudio();currentKey=key(x);const token=audioToken,k=currentKey;audioStatus.textContent='Recherche de l’extrait local…';
-   const f=await stored(k);if(!active||token!==audioToken||currentKey!==k)return;
-   if(f)attach(f,k);else audioStatus.textContent='Aucun extrait local associé';
- }
- play.addEventListener('click',()=>{if(!loaded)return;if(audio.paused){armed=true;tryPlay()}else{armed=false;audio.pause();audioStatus.textContent='Extrait local · en pause'}});
+ play.addEventListener('click',()=>{if(!loaded)return;if(audio.paused)tryPlay();else{audio.pause();audioStatus.textContent='Extrait en pause'}});
  seek.addEventListener('input',()=>{if(loaded){finished=false;audio.currentTime=Math.min(Number(seek.value),Math.max(0,length()-.05))}});
  ['metadata','loadedmetadata','durationchange','play','pause','timeupdate'].forEach(ev=>audio.addEventListener(ev,()=>{
    if(!loaded)return;if(Number.isFinite(audio.duration)&&audio.duration>30&&audio.currentTime>=30&&!finished){finished=true;audio.pause();audio.currentTime=30;audioStatus.textContent='Extrait terminé'}
    audioControls();
  }));
  audio.addEventListener('ended',()=>{if(loaded){finished=true;audioStatus.textContent='Extrait terminé';audioControls()}});
- audio.addEventListener('error',()=>{if(!loaded)return;audioStatus.textContent='Format audio illisible. Associe un autre fichier.';clearAudio()});
- byId('voyageImport').addEventListener('click',()=>{if(!current()||transitioning)return;pickKey=key(current());fileInput.value='';fileInput.click()});
- fileInput.addEventListener('change',async()=>{
-   const f=fileInput.files?.[0];if(!f||!pickKey)return;const k=pickKey;
-   if(!(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac|aac|opus)$/i.test(f.name))||f.size>30*1024*1024){audioStatus.textContent='Choisis un fichier audio local de moins de 30 Mo.';return}
-   armed=true;localMemory.set(k,f);
-   if(active&&k===currentKey)attach(f,k);
-   const persisted=await save(k,f);if(!persisted&&active&&k===currentKey)audioStatus.textContent='Extrait disponible pour cette session uniquement';
- });
- remove.addEventListener('click',async()=>{if(!currentKey)return;const k=currentKey;clearAudio();await save(k,null);if(active&&k===currentKey)audioStatus.textContent='Aucun extrait local associé'});
+ audio.addEventListener('error',()=>{if(!loaded)return;clearAudio();audioStatus.textContent='Extrait indisponible'});
  function render(){
    const x=current();if(!x)return;
    title.textContent=x.t;artist.textContent=x.a;fallback.textContent=x.t;
@@ -897,9 +860,9 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
    const review=byId('voyageReview');review.hidden=!x.review?.trim();review.open=false;byId('voyageReviewText').textContent=x.review||'';
    byId('voyagePosition').textContent='Destination '+(index+1)+' / '+route.length;
    byId('voyageRouteFill').style.width=((index+1)/route.length*100)+'%';
-   loadLocal(x);
+   loadPreview(x);
  }
- function controls(){prev.disabled=next.disabled=shuffle.disabled=transitioning||route.length<2;byId('voyageImport').disabled=transitioning||!route.length}
+ function controls(){prev.disabled=next.disabled=shuffle.disabled=transitioning||route.length<2}
  function schedule(){clearTimeout(autoTimer);const seconds=Number(auto.value);if(active&&!document.hidden&&route.length>1&&!transitioning&&seconds>0)autoTimer=setTimeout(()=>jump(1),seconds*1000)}
  function arrive(){
    if(!active)return;render();space.classList.remove('is-jumping');space.classList.add('is-arriving');transitioning=false;controls();schedule();
@@ -960,7 +923,7 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
  routeChange();
 }
 
-initRotationVoyage(D,{pauseMain:()=>au.pause()});
+initRotationVoyage(D,{pauseMain:()=>{turn++;au.pause()}});
 
 })();
 </script></body></html>
