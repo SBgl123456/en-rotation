@@ -1,0 +1,35 @@
+/* En rotation — tracklist : isolation des styles, aucun changement de thème global. */
+.rotation-titles-trigger{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 8px;padding:12px 14px;min-height:48px;color:var(--text,#f3f1f0);background:color-mix(in srgb,var(--accent-dynamic,#b794f6) 10%,#111214);border:1px solid color-mix(in srgb,var(--accent-dynamic,#b794f6) 45%,transparent);border-radius:8px;cursor:pointer;text-align:left;font:inherit;transition:background .2s,border-color .2s}
+.rotation-titles-trigger:hover,.rotation-titles-trigger[aria-expanded=true]{background:color-mix(in srgb,var(--accent-dynamic,#b794f6) 19%,#111214);border-color:var(--accent-dynamic,#b794f6)}
+.rotation-titles-trigger:focus-visible,.rotation-title-action:focus-visible,.rotation-titles-retry:focus-visible{outline:2px solid #b794f6;outline-offset:3px}
+.rotation-titles-trigger .rotation-titles-label{flex:1;font-weight:650;font-size:.92rem}
+.rotation-titles-trigger .rotation-titles-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;color:var(--accent-dynamic,#b794f6);flex:none}
+.rotation-titles-trigger .rotation-titles-chevron{flex:none;color:var(--accent-dynamic,#b794f6);font-size:15px;transition:transform .22s}
+.rotation-titles-trigger[aria-expanded=true] .rotation-titles-chevron{transform:rotate(180deg)}
+.rotation-titles-trigger .rotation-titles-count{color:#aaa6af;font-size:.76rem;white-space:nowrap}
+.rotation-titles-panel{margin:22px 0 0;background:#111214e8;border:1px solid #ffffff15;border-radius:12px;overflow:hidden;padding:0;animation:rotationTitlesIn .3s ease both}
+.rotation-titles-panel[hidden]{display:none!important}
+@keyframes rotationTitlesIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.rotation-titles-head{display:flex;align-items:start;gap:12px;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid #ffffff12}
+.rotation-titles-head h4{font-size:1.05rem;margin:0 0 5px;color:#f2eff5;font-weight:700;letter-spacing:-.02em}
+.rotation-titles-head p{margin:0;color:#a6a1ac;font-size:.77rem;line-height:1.45}
+.rotation-titles-badge{font-size:.67rem;padding:4px 8px;border:1px solid #b794f644;border-radius:20px;color:#d4b8ff;white-space:nowrap;line-height:1.4}
+.rotation-titles-list{padding:0 12px;list-style:none;margin:0;max-height:430px;overflow-y:auto;scrollbar-color:#b794f655 transparent}
+.rotation-title-row{display:grid;grid-template-columns:30px minmax(0,1fr) 46px auto;align-items:center;gap:10px;padding:10px 8px;min-height:53px;border-bottom:1px solid #ffffff0f;transition:background .18s}
+.rotation-title-row:last-child{border-bottom:0}
+.rotation-title-row:hover{background:#ffffff06}
+.rotation-title-num,.rotation-title-duration{font-variant-numeric:tabular-nums;color:#97919e;font-size:.76rem}
+.rotation-title-duration{text-align:right}
+.rotation-title-name{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.rotation-title-name strong{display:block;color:#eeebf1;font-size:.88rem;font-weight:600}
+.rotation-title-name small{display:block;color:#98929c;font-size:.71rem;margin-top:3px}
+.rotation-title-action,.rotation-titles-retry{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #b794f63a;color:#d8bfff;background:#b794f60a;border-radius:6px;padding:8px 10px;min-height:35px;font:inherit;font-size:.72rem;text-decoration:none;white-space:nowrap;cursor:pointer}
+.rotation-title-action:hover,.rotation-titles-retry:hover{background:#b794f619;border-color:#b794f69d}
+.rotation-title-disc{font-size:.67rem;font-weight:650;letter-spacing:.13em;color:#a19aa9;text-transform:uppercase;padding:12px 8px 5px;border-bottom:1px solid #ffffff12}
+.rotation-titles-foot{padding:12px 20px;border-top:1px solid #ffffff12;color:#98929c;font-size:.71rem;line-height:1.5}
+.rotation-titles-foot a{color:#d8bfff;text-decoration:underline;text-underline-offset:2px}
+.rotation-titles-state{padding:18px 20px;color:#b1aab8;font-size:.85rem;line-height:1.55;display:grid;justify-items:start;gap:10px}
+.rotation-titles-state .rotation-titles-loader{display:inline-block;width:16px;height:16px;border:2px solid #b794f640;border-top-color:#b794f6;border-radius:50%;animation:rotationTitleSpin .8s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes rotationTitleSpin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.rotation-titles-panel{margin-top:16px}.rotation-titles-head{padding:14px}.rotation-titles-list{padding:0 6px;max-height:340px}.rotation-title-row{grid-template-columns:21px minmax(0,1fr) 35px auto;gap:6px;padding:9px 5px;min-height:52px}.rotation-title-action{font-size:.66rem;padding:8px 6px;min-height:42px}.rotation-title-duration{font-size:.67rem}.rotation-titles-foot{padding:10px 14px}.rotation-titles-count{display:none}.rotation-titles-trigger{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){.rotation-titles-trigger,.rotation-title-row,.rotation-titles-chevron,.rotation-titles-panel,.rotation-titles-loader{animation:none!important;transition:none!important}}
