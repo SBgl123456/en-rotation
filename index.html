@@ -742,9 +742,14 @@ function itunes(q){return new Promise(ok=>{const n='it'+Date.now()+Math.random()
 const end=r=>{clearTimeout(t);sc.remove();window[n]=()=>{};ok(r)},t=setTimeout(()=>end(null),7000);
 window[n]=r=>end(Array.isArray(r?.results)?r.results.map(v=>({title:v.trackName,preview:v.previewUrl,artist:{name:v.artistName},album:{title:v.collectionName},source:'Apple Music'})):null);sc.onerror=()=>end(null);
 sc.src=`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=FR&media=music&entity=song&limit=100&callback=${n}`;document.body.append(sc)})}
-async function findPreview(x){
+// Recherches gardées 10 min (les liens d'extraits Deezer expirent)
+const previews=new Map();
+function findPreview(x){const hit=previews.get(x);if(hit&&Date.now()-hit.at<6e5)return hit.p;
+const p=searchPreview(x);previews.set(x,{at:Date.now(),p});p.then(v=>{if(!v.m)previews.delete(x)});return p}
+async function searchPreview(x){
 const same=l=>(l||[]).filter(t=>t.preview&&matchScore(x,t)>0);
-let r=await deezer(`artist:"${x.a}" album:"${x.t}"`),l=same(r);if(!l.some(t=>matchScore(x,t)===3)&&r){const extra=await deezer(x.a+' '+x.t);if(extra)l=[...l,...same(extra)]}
+const wide=deezer(x.a+' '+x.t);
+let r=await deezer(`artist:"${x.a}" album:"${x.t}"`),l=same(r);if(!l.some(t=>matchScore(x,t)===3)){const extra=await wide;if(extra){l=[...l,...same(extra)];r=r||extra}}
 if(!l.length){const other=await itunes(x.a+' '+x.t);if(other){l=same(other);r=r||other}}
 return{r,m:l.sort((a,b)=>matchScore(x,b)-matchScore(x,a)||(b.rank||0)-(a.rank||0))[0]}}
 async function listen(x){if(currentAlbum===x&&currentTrack){turn++;attachTrack(x,currentTrack);return}const id=++turn;
@@ -869,6 +874,7 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
    byId('voyagePosition').textContent='Destination '+(index+1)+' / '+route.length;
    byId('voyageRouteFill').style.width=((index+1)/route.length*100)+'%';
    loadPreview(x);
+   if(route.length>1)findPreview(route[(index+1)%route.length]).then(v=>{if(v.m){const next=new Audio();next.preload='auto';next.src=v.m.preview}});
  }
  function controls(){prev.disabled=next.disabled=shuffle.disabled=transitioning||route.length<2}
  function schedule(){clearTimeout(autoTimer);const seconds=Number(auto.value);if(active&&!document.hidden&&route.length>1&&!transitioning&&seconds>0)autoTimer=setTimeout(()=>jump(1),seconds*1000)}
