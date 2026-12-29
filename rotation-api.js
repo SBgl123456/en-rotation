@@ -13,6 +13,13 @@
     const rows=[];for(let offset=0;;offset+=500){const part=await request('/rest/v1/rotation_edits?select=*&order=album_key&limit=500&offset='+offset);rows.push(...part);if(part.length<500)return rows;}
   }
   const cleanURL=v=>{if(typeof v!=='string'||!v)return '';try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
+  function safeAlbumLinks(value){
+    const out={};for(const [k,v] of Object.entries(value||{})){const url=cleanURL(v);if(!url)continue;const u=new URL(url);
+    if(k==='spotify'&&u.hostname==='open.spotify.com'&&/^\/album\/[A-Za-z0-9]+\/?$/.test(u.pathname))out[k]=u.origin+u.pathname;
+    if(k==='deezer'&&['deezer.com','www.deezer.com'].includes(u.hostname)&&/^\/(?:[a-z]{2}\/)?album\/\d+\/?$/.test(u.pathname))out[k]=u.origin+u.pathname;
+    if(k==='apple'&&u.hostname==='music.apple.com'&&/\/album\//.test(u.pathname))out[k]=u.origin+u.pathname;
+    }return out;
+  }
   const baseAlbums=()=>window.ROTATION_BASE.map((x,i)=>({...x,id:'base-'+i,year:window.ROTATION_META[i][0],genre:window.ROTATION_META[i][1],subgenre:window.ROTATION_META[i][2],review:'',deleted:false}));
   function merge(rows,includeDeleted=false){
     const map=new Map(baseAlbums().map(x=>[x.id,x]));
@@ -23,6 +30,7 @@
       if(Number.isFinite(p.r)&&p.r>=.5&&p.r<=5&&Number.isInteger(p.r*2))x.r=p.r;
       if(p.year===null||(Number.isInteger(p.year)&&p.year>=1900&&p.year<=2100))x.year=p.year;
       if(typeof p.cover==='string'&&cleanURL(p.cover)){x.c=cleanURL(p.cover);x.d=x.c}
+      x.links=safeAlbumLinks(p.links);
       x.review=typeof row.review==='string'?row.review:'';x.deleted=row.deleted===true;
       if(x.a.trim()&&x.t.trim())map.set(x.id,x);
     }
