@@ -424,9 +424,9 @@ html{scrollbar-gutter:stable}
 .voyage-audio-position span{font:10px var(--mono);color:#b9acca;text-align:right}
 .voyage-import{font-size:11px;min-height:36px;padding:8px 11px;flex:none}
 .voyage-remove{font-size:18px}
-.voyage-warp-message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:13px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:#fff4ff;opacity:0;pointer-events:none;z-index:4;text-shadow:0 0 13px #d0a6ff;transition:opacity .2s}
-.voyage-warp-message span{margin-left:8px}
-.voyage-space.is-jumping .voyage-warp-message{opacity:1}
+
+
+
 .voyage-space.is-jumping .voyage-cover-shell{animation:none;transform:scale(.62) translateZ(-160px);opacity:0;transition:transform .35s ease,opacity .28s ease}
 .voyage-space.is-jumping .voyage-hologram{opacity:0;transform:translateX(20px);transition:opacity .23s ease,transform .3s ease}
 .voyage-space.is-jumping .voyage-nebula{transform:scale(1.13)}
@@ -439,14 +439,95 @@ body.voyage-active #miniPlayer{display:none!important}
 body.voyage-active.playerActive main{padding-bottom:0}
 body.voyage-active.playerActive .rail-search{bottom:calc(79px + env(safe-area-inset-bottom))}
 @media(max-width:1100px) and (min-width:761px){.voyage-space{padding:24px 25px}.voyage-cover-shell{width:min(33vw,340px)}.voyage-destination{gap:25px}.voyage-artwork{min-height:300px}#voyageAlbum{font-size:clamp(31px,4.7vw,55px)}.voyage-rating{gap:10px}.voyage-header h2{font-size:65px}}
-@media(max-width:760px){.nav-links{grid-template-columns:repeat(6,minmax(0,1fr))}.nav-links a{font-size:9px}.voyage-space{min-height:calc(100svh - 64px);padding:20px 15px 20px;gap:16px}.voyage-header h2{font-size:43px}.voyage-header p{font-size:11px;margin-top:9px}.voyage-route{font-size:10px;min-width:105px;max-width:38%}.voyage-header{padding-bottom:13px;gap:8px}.voyage-destination{grid-template-columns:1fr;gap:4px;min-height:0}.voyage-artwork{min-height:235px;max-height:300px;height:clamp(235px,39vh,310px)}.voyage-cover-shell{width:clamp(135px,49vw,235px);max-width:64%}.voyage-orbit{width:86%;height:46%}.voyage-orbit--two{width:80%;height:58%}.voyage-orbit--three{width:65%;height:70%}.voyage-hologram{max-width:none;padding:10px 0 10px 18px}.voyage-hologram:before{inset:0}.voyage-ident{font-size:9px;margin-bottom:9px}.voyage-rating{margin-top:17px}.voyage-rating strong{font-size:46px}#voyageAlbum{font-size:clamp(32px,8.5vw,50px)}.voyage-artist{font-size:17px;margin:9px 0 12px}.voyage-data span{font-size:10px;padding:5px 8px}.voyage-review{margin-top:14px;padding-top:10px}.voyage-deck{padding-top:12px}.voyage-navigation{gap:7px}.voyage-nav-button{width:39px;min-height:41px}.voyage-jump{flex:1;min-width:0;gap:8px;font-size:12px;padding:9px;min-height:41px}.voyage-auto{margin:0;width:100%;justify-content:space-between}.voyage-auto select{min-height:37px}.voyage-audio{flex-wrap:wrap;padding:9px;gap:8px}.voyage-audio-status{flex:1 1 50%;min-width:0}.voyage-audio-position{flex:1 1 45%;max-width:none}.voyage-import{font-size:10px;padding:6px 8px}.voyage-warp-message{font-size:11px}.voyage-play{width:35px}body.voyage-active.playerActive main{padding-bottom:64px}.voyage-active .rail-search{display:none!important}}
+@media(max-width:760px){.nav-links{grid-template-columns:repeat(6,minmax(0,1fr))}.nav-links a{font-size:9px}.voyage-space{min-height:calc(100svh - 64px);padding:20px 15px 20px;gap:16px}.voyage-header h2{font-size:43px}.voyage-header p{font-size:11px;margin-top:9px}.voyage-route{font-size:10px;min-width:105px;max-width:38%}.voyage-header{padding-bottom:13px;gap:8px}.voyage-destination{grid-template-columns:1fr;gap:4px;min-height:0}.voyage-artwork{min-height:235px;max-height:300px;height:clamp(235px,39vh,310px)}.voyage-cover-shell{width:clamp(135px,49vw,235px);max-width:64%}.voyage-orbit{width:86%;height:46%}.voyage-orbit--two{width:80%;height:58%}.voyage-orbit--three{width:65%;height:70%}.voyage-hologram{max-width:none;padding:10px 0 10px 18px}.voyage-hologram:before{inset:0}.voyage-ident{font-size:9px;margin-bottom:9px}.voyage-rating{margin-top:17px}.voyage-rating strong{font-size:46px}#voyageAlbum{font-size:clamp(32px,8.5vw,50px)}.voyage-artist{font-size:17px;margin:9px 0 12px}.voyage-data span{font-size:10px;padding:5px 8px}.voyage-review{margin-top:14px;padding-top:10px}.voyage-deck{padding-top:12px}.voyage-navigation{gap:7px}.voyage-nav-button{width:39px;min-height:41px}.voyage-jump{flex:1;min-width:0;gap:8px;font-size:12px;padding:9px;min-height:41px}.voyage-auto{margin:0;width:100%;justify-content:space-between}.voyage-auto select{min-height:37px}.voyage-audio{flex-wrap:wrap;padding:9px;gap:8px}.voyage-audio-status{flex:1 1 50%;min-width:0}.voyage-audio-position{flex:1 1 45%;max-width:none}.voyage-import{font-size:10px;padding:6px 8px}.voyage-play{width:35px}body.voyage-active.playerActive main{padding-bottom:64px}.voyage-active .rail-search{display:none!important}}
 @media(max-width:350px){.nav-links a{font-size:8px}.voyage-header h2{font-size:38px}.voyage-audio-status{flex-basis:45%}}
-@media(prefers-reduced-motion:reduce){.voyage-cover-shell{animation:none!important;transform:none!important}.voyage-nebula,.voyage-hologram,.voyage-cover-shell{transition:none!important}.voyage-warp-message{display:none}.voyage-space.is-jumping .voyage-cover-shell,.voyage-space.is-jumping .voyage-hologram{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.voyage-cover-shell{animation:none!important;transform:none!important}.voyage-nebula,.voyage-hologram,.voyage-cover-shell{transition:none!important}.voyage-space.is-jumping .voyage-cover-shell,.voyage-space.is-jumping .voyage-hologram{opacity:1;transform:none}}
 .voyage-cover-shell{touch-action:pan-y}
+
+/* Immersive in-page fullscreen: the ordinary site navigation is preserved, not reimplemented. */
+body.voyage-active{overflow:hidden}
+body.voyage-active #p-voyage.on{position:fixed;inset:0;z-index:65;overflow:auto;overscroll-behavior:contain;min-height:100dvh;height:100dvh;animation:voyage-full-in .28s ease both}
+@keyframes voyage-full-in{from{opacity:0}to{opacity:1}}
+body.voyage-active .voyage-space{min-height:100dvh;padding:clamp(20px,4vw,60px) clamp(28px,6.2vw,105px);gap:clamp(10px,2.4vh,30px)}
+body.voyage-active .voyage-header{padding-bottom:20px}
+body.voyage-active .voyage-destination{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,5vw,110px);min-height:0;align-items:center}
+body.voyage-active .voyage-artwork{min-height:410px;max-height:68vh}
+body.voyage-active .voyage-cover-shell{width:clamp(180px,33vw,485px);max-width:80%}
+body.voyage-active .voyage-hologram{max-width:650px}
+body.voyage-active .voyage-rating{margin-top:20px}
+#p-voyage .voyage-deck{padding:18px 0 0;margin-top:24px;border-top:1px solid #d3baff43;gap:12px}
+#p-voyage .voyage-navigation{gap:7px;align-items:center}
+#p-voyage .voyage-jump{padding:10px 13px;gap:13px;font-size:12px}
+#p-voyage .voyage-nav-button{width:41px;min-height:42px}
+#p-voyage .voyage-auto{margin:0;gap:5px;font-size:10px}
+#p-voyage .voyage-auto select{padding:7px;min-height:38px;font-size:11px}
+#p-voyage .voyage-audio{border:0;background:transparent;padding:0;gap:9px;flex-wrap:wrap}
+#p-voyage .voyage-audio-position{max-width:150px;min-width:60px}
+#p-voyage .voyage-audio[data-has-file=false] .voyage-audio-position,#p-voyage .voyage-audio[data-has-file=false] .voyage-play{display:none}
+#p-voyage .voyage-import{border-color:#d5b9ff40;background:#160e244d;min-height:32px;padding:7px 8px}
+#p-voyage .voyage-loop{font-size:21px}
+#p-voyage .voyage-audio-status{flex:1 1 125px}
+#p-voyage .voyage-audio-status strong{font-size:11px}
+#p-voyage .voyage-audio-status small{font-size:10px}
+.voyage-menu{display:none}
+body.voyage-active .rail{
+ z-index:90;transform:translateX(-100%);transition:transform .28s cubic-bezier(.22,.75,.22,1);
+ box-shadow:12px 0 48px #0007;border-right:1px solid #b794f635;background:#101112fa;
+}
+body.voyage-active .rail::after{
+ content:"";position:absolute;top:0;bottom:0;left:100%;width:18px;background:transparent;pointer-events:auto;
+}
+body.voyage-active .rail:hover,body.voyage-active .rail:focus-within,body.voyage-active.voyage-menu-open .rail{transform:translateX(0)}
+body.voyage-active .rail .rail-search{display:flex!important}
+@media(min-width:761px) and (max-height:760px){
+ body.voyage-active .voyage-space{padding:19px clamp(35px,5vw,85px);gap:12px}
+ body.voyage-active .voyage-header{padding-bottom:12px}
+ body.voyage-active .voyage-header h2{font-size:clamp(43px,5vw,68px)}
+ body.voyage-active .voyage-artwork{min-height:340px}
+ body.voyage-active #voyageAlbum{font-size:clamp(33px,4.4vw,62px)}
+ body.voyage-active .voyage-cover-shell{width:clamp(180px,30vw,410px)}
+ #p-voyage .voyage-deck{margin-top:18px;padding-top:13px}
+}
+@media(max-width:760px),(hover:none){
+ body.voyage-active .voyage-menu{display:grid;place-items:center;position:absolute;left:15px;top:20px;width:38px;height:38px;z-index:6;border:1px solid #d2afff58;background:#100b19be;color:#e5d4fb;font-size:21px;border-radius:4px}
+ body.voyage-active .voyage-header{padding-left:49px;align-items:end}
+ body.voyage-active .rail{inset:0 auto 0 0;width:112px;height:100dvh;padding:20px 9px;display:flex;flex-direction:column;align-items:center;gap:16px;border-top:0;border-right:1px solid #b794f635;transform:translateX(-100%);backdrop-filter:none}
+ body.voyage-active .rail::after{display:none}
+ body.voyage-active:not(.voyage-menu-open) .rail:hover:not(:focus-within){transform:translateX(-100%)}
+ body.voyage-active.voyage-menu-open .rail{transform:translateX(0)}
+ body.voyage-active .rail .wordmark,body.voyage-active .rail .rail-foot{display:flex}
+ body.voyage-active .rail .nav-links{display:grid;grid-template-columns:1fr;margin:auto 0;gap:6px;height:auto;width:100%}
+ body.voyage-active .rail .nav-links a{min-height:46px;font-size:11px;gap:4px;padding:4px}
+ body.voyage-active .rail .nav-links a[aria-current]{background:var(--acid);color:#141610;border:1px solid transparent}
+ body.voyage-active .rail .rail-search{position:static;width:100%;height:auto;min-height:42px;border:1px solid var(--line);border-radius:0;display:flex!important;font-size:11px;box-shadow:none;background:transparent;color:var(--soft)}
+}
+@media(max-width:760px){
+ body.voyage-active .voyage-space{padding:20px 17px 30px;gap:14px}
+ body.voyage-active .voyage-header{padding-bottom:13px}
+ body.voyage-active .voyage-header h2{font-size:38px}
+ body.voyage-active .voyage-header p{display:none}
+ body.voyage-active .voyage-route{min-width:85px;max-width:43%;font-size:9px}
+ body.voyage-active .voyage-destination{grid-template-columns:1fr;gap:4px}
+ body.voyage-active .voyage-artwork{min-height:225px;height:clamp(225px,39vh,310px);max-height:310px}
+ body.voyage-active .voyage-cover-shell{width:clamp(155px,52vw,250px);max-width:70%}
+ body.voyage-active .voyage-hologram{padding:10px 0 10px 15px}
+ body.voyage-active .voyage-rating{margin-top:15px}
+ #p-voyage .voyage-deck{margin-top:17px;padding-top:12px;gap:10px}
+ #p-voyage .voyage-navigation{gap:5px}
+ #p-voyage .voyage-jump{padding:8px 10px}
+ #p-voyage .voyage-auto{width:100%;justify-content:space-between}
+ #p-voyage .voyage-audio{gap:8px}
+ #p-voyage .voyage-audio-status{flex:1 1 105px}
+ #p-voyage .voyage-audio-position{flex:1 1 65px}
+ body.voyage-active .rail .nav-links a{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){body.voyage-active #p-voyage.on{animation:none!important}body.voyage-active .rail{transition:none!important}}
+#p-voyage:focus{outline:none}
+@media(max-width:760px),(hover:none){body.voyage-active .rail{overflow-y:auto}}
 </style>
 </head><body>
 <a class="skip" href="#main">Aller au contenu</a>
-<nav class="rail" aria-label="Navigation principale">
+<nav class="rail" id="voyageNavigationRail" aria-label="Navigation principale">
 <a class="wordmark" href="#accueil" aria-label="En rotation, accueil">ER.<small>EN ROTATION</small></a>
 <div class="nav-links">
 <a href="#accueil"><span class="nav-icon" aria-hidden="true">◎</span>Accueil</a>
@@ -499,8 +580,9 @@ body.voyage-active.playerActive .rail-search{bottom:calc(79px + env(safe-area-in
 <div class="wall-controls"><div class="subnav"><button class="secondary" id="wallShuffle">Mélanger ↻</button><button class="secondary" id="wallRated" aria-pressed="false">Mieux notés</button><button class="secondary wall-rainbow" id="wallRainbow" aria-pressed="false">Arc-en-ciel</button><button class="secondary" id="wallMosaic" aria-pressed="true">Mosaïque</button><button class="secondary" id="wallFull" aria-pressed="false">Plein écran ⛶</button></div><label class="zoom-control">Taille <input type="range" id="wallZoom" min="0" max="4" step="1" value="2" aria-label="Taille des pochettes"></label></div>
 <p class="wall-status" id="wallStatus" aria-live="polite"></p><div class="visualgrid mosaic" id="allWall"></div>
 </section>
-<section id="p-voyage" class="voyage-page" aria-labelledby="voyageHeading">
+<section id="p-voyage" class="voyage-page" aria-labelledby="voyageHeading" tabindex="-1">
 <div class="voyage-space" id="voyageSpace">
+<button class="voyage-menu" id="voyageMenu" type="button" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="voyageNavigationRail" title="Navigation">☰</button>
   <div class="voyage-nebula" aria-hidden="true"></div>
   <canvas id="voyageStars" aria-hidden="true"></canvas>
   <div class="voyage-vignette" aria-hidden="true"></div>
@@ -527,9 +609,6 @@ body.voyage-active.playerActive .rail-search{bottom:calc(79px + env(safe-area-in
       <div class="voyage-data" id="voyageData"></div>
       <div class="voyage-rating"><div><strong id="voyageRating"></strong><small> / 5</small></div><div class="voyage-rating-meter" aria-hidden="true" id="voyageRatingMeter"></div></div>
       <details class="voyage-review" id="voyageReview" hidden><summary>Ma critique</summary><p id="voyageReviewText"></p></details>
-    </div>
-  </div>
-  <div class="voyage-warp-message" id="voyageWarpMessage" aria-hidden="true">Saut hyperspatial<span>···</span></div>
   <div class="voyage-deck" id="voyageDeck">
     <div class="voyage-navigation" aria-label="Déplacements entre les albums">
       <button class="voyage-nav-button" id="voyagePrev" type="button" aria-label="Destination précédente" title="Destination précédente">←</button>
@@ -538,7 +617,7 @@ body.voyage-active.playerActive .rail-search{bottom:calc(79px + env(safe-area-in
       <label class="voyage-auto" for="voyageAuto">Voyage <select id="voyageAuto"><option value="0">Manuel</option><option value="30">Auto · 30 s</option><option value="60">Auto · 60 s</option><option value="90">Auto · 90 s</option></select></label>
     </div>
     <div class="voyage-audio">
-      <div class="voyage-audio-status"><span class="voyage-loop" aria-hidden="true">↻</span><div><strong>Écoute en boucle</strong><small id="voyageAudioStatus" role="status">Extrait local non associé</small></div></div>
+      <div class="voyage-audio-status"><span class="voyage-loop" aria-hidden="true">♪</span><div><strong>Extrait musical</strong><small id="voyageAudioStatus" role="status">Extrait local non associé</small></div></div>
       <button class="voyage-play" id="voyagePlay" type="button" disabled aria-label="Lire l’extrait">▶</button>
       <div class="voyage-audio-position"><input type="range" id="voyageSeek" min="0" max="30" step="0.1" value="0" disabled aria-label="Position de l’extrait"><span id="voyageTime">0:00 / 0:30</span></div>
       <button class="voyage-import" id="voyageImport" type="button" title="Associer un fichier audio local à cet album">Associer un extrait</button>
@@ -546,6 +625,9 @@ body.voyage-active.playerActive .rail-search{bottom:calc(79px + env(safe-area-in
       <input type="file" id="voyageFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" hidden>
     </div>
   </div>
+    </div>
+  </div>
+  
 </div>
 </section>
 <footer class="footer"><a href="#accueil">en rotation.</a><span>Collection musicale de SBGL · <a class="admin-link" href="admin.html" target="_blank" rel="noopener">Administration</a><small id="syncStatus" role="status"></small></span></footer>
@@ -728,8 +810,8 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
  const title=byId('voyageAlbum'),artist=byId('voyageArtist'),image=byId('voyageImage'),fallback=byId('voyageCoverFallback'),data=byId('voyageData');
  const prev=byId('voyagePrev'),next=byId('voyageNext'),shuffle=byId('voyageShuffle'),auto=byId('voyageAuto');
  const play=byId('voyagePlay'),seek=byId('voyageSeek'),fileInput=byId('voyageFile'),audioStatus=byId('voyageAudioStatus'),remove=byId('voyageRemove');
- const audio=new Audio();audio.loop=true;audio.preload='metadata';audio.volume=.65;
- let armed=false,blobURL=null,currentKey='',audioToken=0,loaded=false,pickKey='',currentFile=null;
+ const audio=new Audio();audio.loop=false;audio.preload='metadata';audio.volume=.65;
+ let armed=false,blobURL=null,currentKey='',audioToken=0,loaded=false,pickKey='',currentFile=null,finished=false;
  const key=x=>JSON.stringify([String(x.a),String(x.t)]);
  const current=()=>route[index];
  const localMemory=new Map();
@@ -757,21 +839,21 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
  function elapsed(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
  function length(){return Number.isFinite(audio.duration)&&audio.duration>0?Math.min(audio.duration,30):30}
  function audioControls(){
-   const playing=loaded&&!audio.paused;
+   const playing=loaded&&!audio.paused;byId('voyageDeck').querySelector('.voyage-audio').dataset.hasFile=String(loaded);
    play.textContent=playing?'Ⅱ':'▶';play.setAttribute('aria-label',playing?'Mettre en pause':'Lire l’extrait');
    play.disabled=!loaded;seek.disabled=!loaded;remove.hidden=!loaded;
    seek.max=String(length());seek.value=String(loaded?Math.min(audio.currentTime||0,length()):0);
    byId('voyageTime').textContent=elapsed(loaded?audio.currentTime:0)+' / '+elapsed(length());
  }
  function clearAudio(){
-   audioToken++;loaded=false;currentFile=null;
+   audioToken++;loaded=false;currentFile=null;finished=false;
    audio.pause();audio.removeAttribute('src');audio.load();
    if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}
    audioControls();seek.max='30';seek.value='0';byId('voyageTime').textContent='0:00 / 0:30';
  }
  async function tryPlay(){
-   if(!loaded||!active)return;const token=audioToken;
-   try{await audio.play();if(active&&loaded&&token===audioToken)audioStatus.textContent='Extrait local · lecture en boucle'}
+   if(!loaded||!active)return;const token=audioToken;if(finished||audio.ended||audio.currentTime>=length()-.05){audio.currentTime=0;finished=false;}
+   try{await audio.play();if(active&&loaded&&token===audioToken)audioStatus.textContent='Extrait local · lecture en cours'}
    catch{if(active&&loaded&&token===audioToken)audioStatus.textContent='Appuie sur ▶ pour activer le son'}
    if(token===audioToken)audioControls();
  }
@@ -787,11 +869,12 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
    if(f)attach(f,k);else audioStatus.textContent='Aucun extrait local associé';
  }
  play.addEventListener('click',()=>{if(!loaded)return;if(audio.paused){armed=true;tryPlay()}else{armed=false;audio.pause();audioStatus.textContent='Extrait local · en pause'}});
- seek.addEventListener('input',()=>{if(loaded)audio.currentTime=Math.min(Number(seek.value),Math.max(0,length()-.05))});
+ seek.addEventListener('input',()=>{if(loaded){finished=false;audio.currentTime=Math.min(Number(seek.value),Math.max(0,length()-.05))}});
  ['metadata','loadedmetadata','durationchange','play','pause','timeupdate'].forEach(ev=>audio.addEventListener(ev,()=>{
-   if(!loaded)return;if(Number.isFinite(audio.duration)&&audio.duration>30&&audio.currentTime>=30)audio.currentTime=0;
+   if(!loaded)return;if(Number.isFinite(audio.duration)&&audio.duration>30&&audio.currentTime>=30&&!finished){finished=true;audio.pause();audio.currentTime=30;audioStatus.textContent='Extrait terminé'}
    audioControls();
  }));
+ audio.addEventListener('ended',()=>{if(loaded){finished=true;audioStatus.textContent='Extrait terminé';audioControls()}});
  audio.addEventListener('error',()=>{if(!loaded)return;audioStatus.textContent='Format audio illisible. Associe un autre fichier.';clearAudio()});
  byId('voyageImport').addEventListener('click',()=>{if(!current()||transitioning)return;pickKey=key(current());fileInput.value='';fileInput.click()});
  fileInput.addEventListener('change',async()=>{
@@ -837,7 +920,12 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
  let touchX=null,touchY=null;
  byId('voyageCoverShell').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
  byId('voyageCoverShell').addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;touchX=touchY=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)jump(dx<0?1:-1)},{passive:true});
- document.addEventListener('keydown',e=>{if(!active||byId('dlg')?.open||/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='ArrowRight'){e.preventDefault();jump(1)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(-1)}});
+ const menu=byId('voyageMenu');
+ function setMenu(on){document.body.classList.toggle('voyage-menu-open',on);menu.setAttribute('aria-expanded',String(on));menu.setAttribute('aria-label',on?'Fermer la navigation':'Ouvrir la navigation')}
+ menu.addEventListener('click',e=>{e.stopPropagation();setMenu(menu.getAttribute('aria-expanded')!=='true')});
+ page.addEventListener('click',e=>{if(menu.getAttribute('aria-expanded')==='true'&&e.target!==menu)setMenu(false)});
+ document.querySelectorAll('.rail a,.rail button').forEach(el=>el.addEventListener('click',()=>{if(active)setMenu(false)}));
+ document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();if(menu.getAttribute('aria-expanded')==='true')setMenu(false);else location.hash='accueil';return}if(!active||byId('dlg')?.open||/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key==='ArrowRight'){e.preventDefault();jump(1)}else if(e.key==='ArrowLeft'){e.preventDefault();jump(-1)}});
  // Lightweight perspective starfield. Render only while the Voyage route is open.
  const canvas=byId('voyageStars'),ctx=canvas?.getContext('2d');let frame=0,stars=[],w=0,h=0,lastPaint=0,warpUntil=0;
  function newStar(initial=false){return{x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:initial ? .22+Math.random()*.78 : 1,lum:.3+Math.random()*.65}}
@@ -863,8 +951,8 @@ function initRotationVoyage(catalogue,{pauseMain=()=>{}}={}){
  function routeChange(){
    const on=location.hash==='#voyage';
    if(on===active)return;active=on;document.body.classList.toggle('voyage-active',on);
-   if(on){try{pauseMain()}catch{}byId('voyageEmpty').hidden=route.length>0;byId('voyageDestination').hidden=!route.length;byId('voyageDeck').hidden=!route.length;if(route.length)render();controls();startCanvas();schedule()}
-   else{clearTimeout(transitionTimer);clearTimeout(arrivalTimer);clearTimeout(autoTimer);transitioning=false;space.classList.remove('is-jumping','is-arriving');stopCanvas();clearAudio()}
+   if(on){setMenu(false);page.focus({preventScroll:true});try{pauseMain()}catch{}byId('voyageEmpty').hidden=route.length>0;byId('voyageDestination').hidden=!route.length;byId('voyageDeck').hidden=!route.length;if(route.length)render();controls();startCanvas();schedule()}
+   else{setMenu(false);clearTimeout(transitionTimer);clearTimeout(arrivalTimer);clearTimeout(autoTimer);transitioning=false;space.classList.remove('is-jumping','is-arriving');stopCanvas();clearAudio()}
  }
  window.addEventListener('hashchange',routeChange);window.addEventListener('resize',()=>{if(active)resize()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCanvas();clearTimeout(autoTimer)}else if(active){startCanvas();schedule()}});
