@@ -43,6 +43,7 @@ function showChosen(x){
  $('chosenMeta').textContent=[x.year,x.genre,x.subgenre,x.type,x.provider].filter(Boolean).join(' · ')||'Informations partielles';
  const links=$('chosenLinks');links.replaceChildren();const mbid=x.mbid||(/^[0-9a-f-]{36}$/i.test(x.id)?x.id:'');if(mbid)links.append(makeLink('Fiche MusicBrainz ↗','https://musicbrainz.org/release-group/'+mbid));
  for(const [key,label] of [['spotify','Spotify'],['deezer','Deezer'],['apple','Apple Music']])if(x.links?.[key])links.append(makeLink(label+' ↗',x.links[key]));
+ for(const source of x.genreSources||[])if(/^https:\/\/(?:[a-z]+\.wikipedia\.org|www\.discogs\.com)\//.test(source.url||''))links.append(makeLink('Genres : '+source.name+' ↗',source.url));
 }
 function setAuto(id,value){$(''+id).value=value??'';autoValues[id]=String(value??'')}
 function verifyCover(url,signal){
@@ -64,8 +65,8 @@ async function selectResult(item){
   for(const [id,value] of [['year',detail.year||''],['genre',detail.genre||''],['subgenre',detail.subgenre||''],['cover',coverOK?detail.cover:'']])if($(''+id).value===autoValues[id])setAuto(id,value);
   if(coverOK){$('chosenCover').replaceChildren();imageNode(detail.cover,$('chosenCover'))}
   showChosen(detail);warnDuplicate();
-  const missing=[];if(!coverOK)missing.push('pochette');if(!detail.year)missing.push('année');if(!detail.genre)missing.push('genre');if(!detail.subgenre&&detail.genre)missing.push('sous-genre (facultatif)');
-  lookupMessage(missing.length?'Complété. À renseigner si nécessaire : '+missing.join(', ')+'.':'Toutes les informations disponibles sont renseignées. Vérifie-les avant de publier.');
+  const missing=[];if(!coverOK)missing.push('pochette');if(!detail.year)missing.push('année');if(!detail.genre)missing.push('genre');
+  lookupMessage(missing.length?'Complété. À renseigner si nécessaire : '+missing.join(', ')+'.':!detail.subgenre?'Genre renseigné. Aucun sous-genre suffisamment précis trouvé (champ facultatif).':'Genre et sous-genre de l’album renseignés. Vérifie-les avant de publier.');
  }catch(e){if(serial===lookupSerial&&!controller.signal.aborted)lookupMessage('Informations partielles. Tu peux compléter les champs à la main.')}
  finally{if(serial===lookupSerial){lookupLoading=false;updateSaveButton()}}
 }

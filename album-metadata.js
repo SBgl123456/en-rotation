@@ -44,20 +44,53 @@
     'Bande originale':{'soundtrack':'','bande originale':'','musique de film':'','film score':'Musique de film','video game music':'Musique de jeu vidéo'},
     'Classique':{'classical':'','classical music':'','musique classique':'','baroque':'Baroque','romantic':'Romantique'}
   };
-  const lookup=new Map();for(const [g,tags] of Object.entries(groups))for(const [n,s] of Object.entries(tags))lookup.set(n,{genre:g,subgenre:s});
-  function classify(genres,tags){
-    const entries=new Map();
-    for(const [list,kind] of [[tags||[],0],[genres||[],1]])for(const x of list){
+  // Same vocabulary as the manual classification of the 345 original albums.
+  Object.assign(groups.Rap,{'hiphop':'','hip hop and rap':'','hip hop francais':'','rap hip hop':'','hip hop us':'','conscious':'Rap conscient','conscious rap':'Rap conscient','rap conscient':'Rap conscient','melodic hip hop':'Rap mélodique','rap melodique':'Rap mélodique','trap melodique':'Trap mélodique','alternative rap':'Rap alternatif','rap alternatif':'Rap alternatif','experimental rap':'Rap expérimental','rap experimental':'Rap expérimental','east coast':'Rap East Coast','west coast':'Rap West Coast','southern rap':'Rap sudiste','dirty south':'Rap sudiste','gospel rap':'Rap gospel','christian hip hop':'Rap gospel','rap gospel':'Rap gospel','soul rap':'Rap soul','hip hop soul':'Rap soul','rap soul':'Rap soul','rap psychedelique':'Rap psychédélique','rap industriel':'Rap industriel','industrial rap':'Rap industriel','boom bap rap':'Boom bap','cloudrap':'Cloud rap','instrumental hip hop':'Hip-hop instrumental','abstract hip hop':'Rap expérimental','uk hip hop':'','gangsta':'Gangsta rap'});
+  Object.assign(groups.Pop,{'pop alternative':'Pop alternative','pop psychedelique':'Pop psychédélique','pop experimentale':'Pop expérimentale','pop baroque':'Pop baroque','electro pop':'Electropop','synth pop':'Synthpop','pop dance':'Dance pop','artpop':'Art pop','independent pop':'Indie pop','indie':'Indie pop','pop indie':'Indie pop'});
+  delete groups.Pop.indie; // Indie alone is not a genre.
+  Object.assign(groups.Rock,{'alternative':'','rock alternatif':'Rock alternatif','rock progressif':'Rock progressif','prog rock':'Rock progressif','rock psychedelique':'Rock psychédélique','psychedelic':'Rock psychédélique','rock experimental':'Rock expérimental','rock electronique':'Rock électronique','rock gothique':'Rock gothique','goth rock':'Rock gothique','rock independant':'Indie rock','indie rock':'Indie rock','glam':'Glam rock','prog':'Rock progressif'});
+  delete groups.Rock.alternative; // Apple Alternative can be pop, rock, rap or electronic.
+  delete groups.Rock.psychedelic; // Ambiguous without the parent genre.
+  Object.assign(groups['R&B / Soul'],{'rnb soul':'','r b contemporain':'R&B contemporain','r b alternatif':'R&B alternatif','alternative rnb':'R&B alternatif','contemporary rnb':'R&B contemporain','rnb swing':'R&B contemporain','neo soul':'Neo-soul','soul psychedelique':'Soul psychédélique','funk soul':'','soul funk':'','new jack swing':'New jack swing','soul pop':'Soul','rhythm blues':'','rhythm n blues':''});
+  Object.assign(groups['Électronique'],{'electronique':'','electro':'','musique electronique':'','electronic dance music':'','edm':'','dance electronic':'','dance electronique':'','french house':'French touch','electro house':'House','progressive house':'House','deep house':'House','experimental electronic':'Électronique expérimentale','electronic experimental':'Électronique expérimentale','synth pop':'Synthpop','synthpop':'Synthpop','synthwave':'Synthwave','breakbeat':'Breakbeat','trip hop':'Trip hop','drum n bass':'Drum and bass'});
+  Object.assign(groups['Musique latino-américaine'],{'latin music':'','musique latino americaine':'','urbano latino':'','urbano':'','reggaeton':'Reggaeton','musica urbana':'','latin urban':'','hip hop latino':'','trap latin':'Trap latino'});
+  Object.assign(groups['Bande originale'],{'original soundtrack':'','soundtrack music':'','stage screen':'','bande originale de film':'','score':'Musique de film'});
+  Object.assign(groups.Folk,{'folk indie':'Indie folk','indie folk':'Indie folk','singer songwriter':'','auteur compositeur interprete':''});
+  Object.assign(groups.Jazz,{'fusion':'Jazz fusion','jazz fusion':'Jazz fusion'});
+  Object.assign(groups.Metal,{'nu metal':'Nu metal','new metal':'Nu metal'});
+  groups['Chanson française']={'chanson francaise':'','french chanson':'','chanson':'','variete francaise':'','french pop':''};
+  const lookup=new Map();
+  for(const [g,tags] of Object.entries(groups))for(const [n,subgenre] of Object.entries(tags)){
+    const k=norm(n),list=lookup.get(k)||[];list.push({genre:g,subgenre});lookup.set(k,list)
+  }
+  function classify(genres,tags,albumGenres=[]){
+    const evidence=new Map();
+    const add=(list,kind)=>{for(const entry of list||[]){
+      const x=typeof entry==='string'?{name:entry}:entry;if(!x?.name)continue;
       const name=norm(x.name);if(!lookup.has(name))continue;
-      const count=Math.max(1,Number(x.count)||1);const prev=entries.get(name);
-      const weight=count*(kind?1.15:1);if(!prev||weight>prev.weight)entries.set(name,{...lookup.get(name),name,weight,confirmed:!!kind});
+      const source=x.source||kind,count=Math.max(1,Number(x.count)||1);
+      const weight=kind==='album'?(source==='Discogs'?Math.min(count,7)+4:10):kind==='genres'?2+Math.min(5,Math.log2(count+1)):1.5+Math.min(4,Math.log2(count+1));
+      const key=name+'|'+source,prior=evidence.get(key);
+      if(!prior||prior.weight<weight)evidence.set(key,{name,source,weight,album:kind==='album',variants:lookup.get(name)});
+    }};
+    add(genres,'genres');add(tags,'tags');add(albumGenres,'album');
+    const items=[...evidence.values()];if(!items.length)return {genre:'',subgenre:'',labels:[]};
+    const totals=new Map();
+    for(const x of items)for(const v of x.variants){
+      const o=totals.get(v.genre)||{specific:0,broad:0,album:0};
+      if(v.subgenre)o.specific=Math.max(o.specific,x.weight);else o.broad=Math.max(o.broad,x.weight);
+      if(x.album)o.album=Math.max(o.album,x.weight);
+      totals.set(v.genre,o);
     }
-    const items=[...entries.values()].sort((a,b)=>b.weight-a.weight);
-    if(!items.length)return {genre:'',subgenre:'',labels:[]};
-    const totals=new Map();for(const x of items)totals.set(x.genre,Math.max(totals.get(x.genre)||0,x.weight));
-    const genre=[...totals].sort((a,b)=>b[1]-a[1])[0][0];
-    const sub=items.find(x=>x.genre===genre&&x.subgenre&&x.weight>=Math.max(1,totals.get(genre)*.22));
-    return {genre,subgenre:sub?.subgenre||'',labels:items.slice(0,5).map(x=>x.name)};
+    const score=o=>Math.max(o.specific,o.broad)+o.broad*.3+o.specific*.22+o.album*.16;
+    const genre=[...totals].sort((a,b)=>score(b[1])-score(a[1]))[0][0];
+    const subs=new Map();
+    for(const x of items)for(const v of x.variants)if(v.genre===genre&&v.subgenre){
+      // A precise tag from the selected album can prevail over generic store categories.
+      const o=subs.get(v.subgenre)||{weight:0,sources:new Set()};o.weight=Math.max(o.weight,x.weight);o.sources.add(x.source);subs.set(v.subgenre,o)
+    }
+    const sub=[...subs].sort((a,b)=>(b[1].weight+b[1].sources.size*.5)-(a[1].weight+a[1].sources.size*.5))[0];
+    return {genre,subgenre:sub?.[0]||'',labels:[...new Set(items.sort((a,b)=>b.weight-a.weight).map(x=>x.name))].slice(0,8)};
   }
   function albumLinks(relations){
     const links={};
@@ -75,7 +108,10 @@
     const genres=[...(item.genres||[]),...(d.genres||[])],tags=[...(item.tags||[]),...(d.tags||[])];
     const covers=[...new Set([item.cover,...(item.covers||[]),...(d.covers||[])].filter(Boolean))];
     const links={...(item.links||{}),...(d.links||{})};
-    return {...item,mbid:d.mbid||item.mbid||'',year:d.year||item.year,...classify(genres,tags),cover:covers[0]||'',covers,links,partial};
+    const existing=(window.ROTATION_BASE||[]).findIndex(x=>same(x.a,item.a)&&same(x.t,item.t));
+    const prior=existing>=0?window.ROTATION_META?.[existing]:null;
+    const classification=prior?.[1]?{genre:prior[1],subgenre:prior[2]||'',labels:[]}:classify(genres,tags,d.albumGenres||[]);
+    return {...item,mbid:d.mbid||item.mbid||'',year:d.year||item.year,...classification,genreSources:d.genreSources||[],cover:covers[0]||'',covers,links,partial};
   }
   window.RotationMetadata={search,details,classify,localMatch,albumLinks,cover,uuid};
 })();
